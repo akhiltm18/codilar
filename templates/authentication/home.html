@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Codilar Auth{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50">
+  <div class="max-w-6xl w-full">
+
+    <!-- Header Card -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8 neon-border">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-4xl font-bold text-red-600 neon-text">WELCOME</h1>
+          <p class="text-sm text-gray-500 mt-1">You are logged in as <span class="font-semibold text-gray-800">{{ user_email }}</span></p>
+        </div>
+
+        <!-- OS Filter links (uses query param ?os=) -->
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-gray-600 mr-2">Filter by OS:</span>
+          <a href="?os=all" class="px-3 py-1 rounded-full text-sm border {% if selected_os == 'all' %}bg-red-50 border-red-200{% else %}bg-white border-gray-200{% endif %}">All</a>
+          <a href="?os=windows" class="px-3 py-1 rounded-full text-sm border {% if selected_os == 'windows' %}bg-red-50 border-red-200{% else %}bg-white border-gray-200{% endif %}">Windows</a>
+          <a href="?os=mac" class="px-3 py-1 rounded-full text-sm border {% if selected_os == 'mac' %}bg-red-50 border-red-200{% else %}bg-white border-gray-200{% endif %}">macOS</a>
+          <a href="?os=linux" class="px-3 py-1 rounded-full text-sm border {% if selected_os == 'linux' %}bg-red-50 border-red-200{% else %}bg-white border-gray-200{% endif %}">Linux</a>
+          <a href="{% url 'logout' %}" class="ml-4 px-4 py-1 bg-red-600 text-white rounded-full text-sm hover:bg-red-700 transition">Logout</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Software Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      {% for app in software_list %}
+        <div class="bg-white rounded-xl p-6 shadow hover:shadow-lg transition">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-semibold text-gray-800">{{ app.name }}</h3>
+              <p class="text-sm text-gray-500 mt-1">{{ app.description }}</p>
+
+              <div class="flex items-center gap-2 mt-4 text-sm text-gray-600">
+                <span class="px-2 py-1 border rounded-full">{{ app.version }}</span>
+                <span class="px-2 py-1 border rounded-full">{{ app.size }}</span>
+                {% if app.os %}
+                  <span class="px-2 py-1 border rounded-full">
+                    {% for o in app.os %}
+                      <span class="inline-block mr-1">{{ o }}</span>{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Optional icon -->
+            <div class="flex-shrink-0">
+              <div class="w-14 h-14 rounded-lg bg-red-50 flex items-center justify-center text-red-600 text-2xl">
+                {{ app.icon|default:"⬇️" }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Row -->
+          <div class="mt-6 flex items-center justify-between gap-4">
+            <div class="text-xs text-gray-500">
+              {% if app.published %}
+                Published: {{ app.published }}
+              {% endif %}
+            </div>
+            <div class="flex items-center gap-3">
+              {% if app.download_url %}
+                <a href="{{ app.download_url }}" download class="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition shadow">
+                  Download
+                </a>
+              {% else %}
+                <button disabled class="px-4 py-2 bg-gray-200 text-gray-500 rounded-lg font-semibold">Unavailable</button>
+              {% endif %}
+              <!-- Optional: show view details -->
+              <button 
+                onclick="toggleDetails('details-{{ forloop.counter }}')" 
+                class="px-3 py-2 border rounded-lg text-sm text-gray-600 hover:bg-gray-50"
+              >
+                Details
+              </button>
+            </div>
+          </div>
+
+          <!-- Hidden Details -->
+          <div id="details-{{ forloop.counter }}" class="mt-4 p-4 bg-gray-50 rounded hidden text-sm text-gray-700">
+            <p><strong>Notes:</strong> {{ app.notes|default:'—' }}</p>
+            {% if app.os and request.GET.os and request.GET.os != 'all' %}
+              <p class="mt-2 text-xs text-gray-500">Filtered by: {{ request.GET.os }}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-span-3 text-center text-gray-500 p-8">
+          No software available for selected OS.
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-8 text-gray-600 text-sm">
+      <p>Powered by <span class="text-red-600 font-semibold">Codilar</span></p>
+      <p class="mt-2 text-xs text-gray-500">Built with Django, Tailwind CSS & ❤️</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleDetails(id){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.toggle('hidden');
+  }
+</script>
+{% endblock %}
